@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蛋仔派对 · 用户运营分析案</title>
+<style>
+  :root {
+    --yellow: #FFC93C;
+    --yellow-deep: #F5A623;
+    --orange: #FF8C42;
+    --pink: #FF6B9D;
+    --cream: #FFFDF5;
+    --ink: #3B3226;
+    --ink-sub: #8A7A63;
+    --card: #FFFFFF;
+    --line: #F5E9D0;
+    --shadow: 0 8px 30px rgba(255, 170, 40, 0.12);
+    --radius: 18px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+
+  /* ============ 蛋仔粒子背景 ============ */
+  #particles {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* ============ 顶部导航 ============ */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    background: rgba(255, 253, 245, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-weight: 900;
+    font-size: 17px;
+    color: var(--yellow-deep);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-logo .egg {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 3px 8px rgba(245, 166, 35, 0.4);
+  }
+
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .nav-links a {
+    color: var(--ink-sub);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    transition: all .2s;
+  }
+
+  .nav-links a:hover {
+    background: rgba(255, 201, 60, .25);
+    color: var(--yellow-deep);
+  }
+
+  /* ============ Hero ============ */
+  .hero {
+    position: relative;
+    text-align: center;
+    padding: 72px 24px 60px;
+    background:
+      radial-gradient(620px 320px at 18% 18%, rgba(255, 201, 60, .30), transparent 62%),
+      radial-gradient(560px 300px at 82% 26%, rgba(255, 107, 157, .14), transparent 60%),
+      radial-gradient(500px 300px at 50% 90%, rgba(255, 140, 66, .14), transparent 60%);
+  }
+
+  .hero .egg-big {
+    width: 84px; height: 84px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #FFD964, var(--orange));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px;
+    box-shadow: 0 10px 30px rgba(245, 166, 35, .45), inset 0 -6px 14px rgba(200, 120, 0, .25);
+    animation: float 3.2s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .hero h1 {
+    font-size: clamp(34px, 6vw, 54px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(120deg, var(--yellow-deep), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero .subtitle {
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    color: var(--ink-sub);
+  }
+
+  .hero .desc {
+    max-width: 620px;
+    margin: 18px auto 0;
+    font-size: 14px;
+    color: var(--ink-sub);
+  }
+
+  .hero .meta {
+    margin-top: 22px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .meta-tag {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 18px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+  }
+
+  .meta-tag b { color: var(--yellow-deep); }
+
+  /* ============ 核心数据 ============ */
+  .stats {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 10px 24px 8px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 12px;
+    text-align: center;
+    transition: transform .25s;
+  }
+
+  .stat-card:hover { transform: translateY(-4px); }
+
+  .stat-card .num {
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 900;
+    color: var(--yellow-deep);
+  }
+
+  .stat-card .label {
+    font-size: 12px;
+    color: var(--ink-sub);
+    margin-top: 4px;
+  }
+
+  /* ============ 主体 ============ */
+  main {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  section { margin-top: 56px; }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+
+  .sec-no {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 16px rgba(255, 160, 40, .4);
+    flex-shrink: 0;
+  }
+
+  .sec-head h2 {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+
+  .sec-head .en {
+    font-size: 12px;
+    color: var(--ink-sub);
+    letter-spacing: 3px;
+    margin-top: 2px;
+  }
+
+  /* ============ 卡片 ============ */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 26px 30px;
+    margin-bottom: 18px;
+    transition: box-shadow .25s, transform .25s;
+  }
+
+  .card:hover { box-shadow: 0 12px 36px rgba(255, 170, 40, .18); }
+
+  .card h3 {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card h3 .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--yellow), var(--pink));
+    flex-shrink: 0;
+  }
+
+  .card p, .card li {
+    font-size: 14.5px;
+    color: #4C4034;
+  }
+
+  .card ul { list-style: none; padding-left: 0; }
+  .card ul li {
+    position: relative;
+    padding-left: 22px;
+    margin-bottom: 9px;
+  }
+  .card ul li::before {
+    content: "🥚";
+    position: absolute;
+    left: 0; top: 1px;
+    font-size: 13px;
+  }
+
+  .card .small-tip {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--ink-sub);
+  }
+
+  /* ============ Insight 洞察框 ============ */
+  .insight {
+    background: linear-gradient(135deg, #FFF6DD, #FFF0F4);
+    border: 1px solid #FFE3B8;
+    border-left: 5px solid var(--orange);
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #7A4E00;
+  }
+
+  .insight b { color: var(--pink); }
+
+  /* ============ 双栏 ============ */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .grid-2 .card { margin-bottom: 0; }
+
+  /* ============ 表格 ============ */
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+
+  table { width: 100%; border-collapse: collapse; min-width: 660px; }
+
+  th, td {
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 13.5px;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: linear-gradient(135deg, #FFF1C9, #FFE3B8);
+    color: #7A4E00;
+    font-weight: 800;
+    border-bottom: 2px solid var(--yellow);
+  }
+
+  tbody tr { border-bottom: 1px solid var(--line); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #FFFBEF; }
+
+  /* ============ 分层 ============ */
+  .tier-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+
+  .tier {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow);
+    transition: transform .2s;
+  }
+
+  .tier:hover { transform: translateX(6px); }
+
+  .tier .tier-tag {
+    flex-shrink: 0;
+    width: 64px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fff;
+    border-radius: 999px;
+    padding: 5px 0;
+  }
+
+  .tier .tier-info { flex: 1; }
+  .tier .tier-info b { font-size: 14.5px; display: block; }
+  .tier .tier-info span { font-size: 12.5px; color: var(--ink-sub); }
+
+  /* ============ Timeline ============ */
+  .timeline { position: relative; padding-left: 30px; margin-bottom: 18px; }
+
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 8px; top: 8px; bottom: 8px;
+    width: 3px;
+    background: linear-gradient(180deg, var(--yellow), var(--pink));
+    border-radius: 3px;
+  }
+
+  .tl-item { position: relative; margin-bottom: 22px; }
+
+  .tl-item::before {
+    content: "🥚";
+    position: absolute;
+    left: -27px; top: 2px;
+    font-size: 16px;
+  }
+
+  .tl-item b { font-size: 15px; color: var(--yellow-deep); display: block; }
+  .tl-item p { font-size: 13.5px; color: #5A4F40; margin-top: 3px; }
+
+  /* ============ Footer ============ */
+  footer {
+    text-align: center;
+    padding: 36px 24px 42px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-sub);
+    font-size: 12.5px;
+  }
+
+  footer .credit { font-weight: 800; color: var(--yellow-deep); letter-spacing: 2px; }
+
+  /* ============ 响应式 ============ */
+  @media (max-width: 820px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hero { padding: 52px 16px 44px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- ===== 导航 ===== -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span class="egg">🥚</span>
+      蛋仔派对 · 用户运营分析案
+    </div>
+    <div class="nav-links">
+      <a href="#pay">💰 付费机制</a>
+      <a href="#churn">📬 召回体系</a>
+      <a href="#retain">🌱 留存策略</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<header class="hero">
+  <div class="egg-big">🥚</div>
+  <h1>蛋仔派对</h1>
+  <p class="subtitle">用户运营深度拆解</p>
+  <p class="desc">网易自研休闲派对竞技 · 2022年5月公测 · 以“竞技 + 创作 + 社交”三维体验，打造出国民级休闲游戏与亿级 UGC 创作者生态</p>
+  <div class="meta">
+    <span class="meta-tag">🎨 付费机制 <b>拆解</b></span>
+    <span class="meta-tag">📬 召回体系 <b>拆解</b></span>
+    <span class="meta-tag">🌱 留存策略 <b>拆解</b></span>
+  </div>
+</header>
+
+<!-- ===== 核心数据 ===== -->
+<div class="stats">
+  <div class="stat-card"><div class="num">6亿+</div><div class="label">累计注册用户</div></div>
+  <div class="stat-card"><div class="num">1亿+</div><div class="label">月活跃 MAU</div></div>
+  <div class="stat-card"><div class="num">4000万</div><div class="label">日活跃峰值 DAU</div></div>
+  <div class="stat-card"><div class="num">1亿张</div><div class="label">UGC 地图总量</div></div>
+  <div class="stat-card"><div class="num">2600万</div><div class="label">创作者数量</div></div>
+</div>
+
+<main>
+
+  <!-- ============ 01 付费机制拆解 ============ -->
+  <section id="pay">
+    <div class="sec-head">
+      <div class="sec-no">01</div>
+      <div>
+        <h2>付费机制拆解</h2>
+        <div class="en">MONETIZATION SYSTEM ANALYSIS</div>
+      </div>
+    </div>
+
+    <!-- 付费全景 -->
+    <div class="card">
+      <h3><span class="dot"></span>💰 付费生态全景：双币驱动 · 分层转化</h3>
+      <p>蛋仔派对构建了 <b>“游戏币 + 付费币”双币体系</b>：游戏内产出的「蛋币」覆盖基础体验，付费兑换的「彩虹币」则锚定盲盒抽取与高级外观。所有付费点都围绕一个核心逻辑——<b>让玩家为“情绪价值”而非“数值强度”付费</b>。</p>
+      <div class="insight">💡 运营洞察：休闲派对游戏无数值养成深坑，付费天花板由「情感认同 × 稀缺感」决定，因此运营重心必须放在<b>外观社交货币化</b>上。</div>
+    </div>
+
+    <!-- 双栏：盲盒 + 手册 -->
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="dot"></span>🎁 盲盒抽取机制（核心收入）</h3>
+        <ul>
+          <li>彩虹币抽取皮肤 / 装扮，赛季制更新，构成主要流水</li>
+          <li>单抽约 6 元，十连约 60 元，含保底机制（约 50 抽必出典藏）</li>
+          <li>至臻 / 联动限定款保底更高，客单价可达数百元</li>
+          <li>「绝版 + 稀有」标签制造强烈的炫耀感与仪式感</li>
+        </ul>
+        <div class="insight">💡 运营洞察：盲盒的<b>保底机制</b>是双刃剑——既保证大 R 稳定付费预期，也让中小 R 在保底前产生“再抽一次”的心理博弈。保底节点正是服务介入的最佳窗口。</div>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>📘 赛季手册（长线变现）</h3>
+        <ul>
+          <li>几十元 / 赛季，完成任务逐级解锁外观与资源</li>
+          <li>低成本参与感 + 赛季目标驱动，覆盖最大规模付费层</li>
+          <li>未购买也有免费档奖励，形成「免费→付费」的平滑转化</li>
+          <li>赛季末冲刺期是补手册的高峰节点</li>
+        </ul>
+        <div class="insight">💡 运营洞察：手册是<b>付费转化漏斗的“第一级台阶”</b>——先让玩家养成付费习惯，再向盲盒等高客单场景迁移。</div>
+      </div>
+    </div>
+
+    <!-- 直购/IP联动 -->
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="dot"></span>🛍️ 直购外观 + 长尾道具</h3>
+        <ul>
+          <li>部分高级外观限时直购，价格为几十至数百元</li>
+          <li>染色、特效、动作等个性化微付费，数元至数十元</li>
+          <li>低成本满足「独一无二」的自我表达心理</li>
+          <li>直购与盲盒错峰，平衡营收节奏</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>🤝 高频 IP 联动（情绪引爆点）</h3>
+        <ul>
+          <li>三丽鸥、蜜雪冰城、肯德基、库洛米等高频联动</li>
+          <li>为「厨力」一次性大额付费，情绪峰值最高</li>
+          <li>联动限定外观成为社交硬通货，带动全网话题</li>
+          <li>是拉新、回流与付费的三重引擎</li>
+        </ul>
+        <div class="insight">💡 运营洞察：联动本质是<b>把外部情绪注入游戏</b>——它触达的是玩家“为爱付费”的深层动机，转化率远高于常规礼包。</div>
+      </div>
+    </div>
+
+    <!-- 玩家分层消费路径 -->
+    <h3 style="margin: 26px 0 14px; font-size:17px; font-weight:800; display:flex; align-items:center; gap:10px;">
+      <span style="width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--yellow),var(--pink));"></span>
+      玩家分层消费路径
+    </h3>
+    <div class="tier-list">
+      <div class="tier">
+        <span class="tier-tag" style="background:#A8A29A;">零氪</span>
+        <div class="tier-info"><b>体验型玩家</b><span>免费档手册 + 活动奖励，贡献活跃与社交氛围，是生态的“氛围组”</span></div>
+      </div>
+      <div class="tier">
+        <span class="tier-tag" style="background:#F5A623;">小R</span>
+        <div class="tier-info"><b>手册型玩家</b><span>赛季手册小额高频，已建立付费习惯，目标为提升付费频次</span></div>
+      </div>
+      <div class="tier">
+        <span class="tier-tag" style="background:#FF8C42;">中R</span>
+        <div class="tier-info"><b>盲盒常客</b><span>追求好看的皮肤与赛季全收集，是盲盒流水的核心贡献层</span></div>
+      </div>
+      <div class="tier">
+        <span class="tier-tag" style="background:#FF6B9D;">大R</span>
+        <div class="tier-info"><b>限定收集者</b><span>联动必氪、限定全收，付费稳定，需要专属客服与优先体验权</span></div>
+      </div>
+      <div class="tier">
+        <span class="tier-tag" style="background:#C0392B;">超R</span>
+        <div class="tier-info"><b>顶级玩家</b><span>全收集 + 重度社交 + 创作者，占比极小但贡献主要流水，需 1v1 管家式服务</span></div>
+      </div>
+    </div>
+    <div class="insight">💡 运营洞察：<b>大R / 超R 人群占比极小，却贡献主要流水</b>。常规推送与活动对他们无效，必须切换到“服务思维”——这也正是 VIP 玩家服务岗位存在的意义。</div>
+
+    <!-- 付费心理 -->
+    <div class="card">
+      <h3><span class="dot"></span>🧠 付费心理拆解：为什么愿意花钱</h3>
+      <table>
+        <thead>
+          <tr><th style="width:22%">心理动因</th><th style="width:44%">行为表现</th><th style="width:34%">运营启示</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>情绪价值</b></td><td>为“穿上那一刻的快乐”与自我表达买单</td><td>外观设计要强情感锚点</td></tr>
+          <tr><td><b>社交展示</b></td><td>稀有皮肤=身份标签，驱动从众与攀比</td><td>强化广场展示位与皮肤话题性</td></tr>
+          <tr><td><b>限定焦虑</b></td><td>“错过等一年”的稀缺感拉动冲动消费</td><td>限定返场要克制，保住稀缺心智</td></tr>
+          <tr><td><b>沉没成本</b></td><td>越投入越难离开，持续付费形成惯性</td><td>付费里程碑奖励，强化绑定感</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 02 玩家召回体系 ============ -->
+  <section id="churn">
+    <div class="sec-head">
+      <div class="sec-no">02</div>
+      <div>
+        <h2>玩家召回体系拆解</h2>
+        <div class="en">PLAYER RECALL SYSTEM ANALYSIS</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot"></span>📮 回归系统：流失玩家自动触发</h3>
+      <p>蛋仔派对为流失玩家设置了<b>自动回归机制</b>：玩家超过 <b>15 天未登录</b>即触发回归礼包，登录后进入「七日穿新衣」等回归活动节奏，以<b>高频奖励 + 外观钩子</b>快速重建玩家上线习惯。</p>
+      <div class="insight">💡 运营洞察：召回的关键不是“一次大礼包”，而是<b>「回归仪式感 + 连续登录养成」</b>——把回流玩家重新拉回每日任务循环。</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="dot"></span>🎁 回归奖励设计</h3>
+        <ul>
+          <li>回归礼包：彩虹币、外观碎片等直接价值</li>
+          <li>七日穿新衣：连续登录解锁新外观，制造回归目标感</li>
+          <li>回归专属任务链：奖励与活跃双驱动</li>
+          <li>好友召回助力：回归邀请双方均可获利</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>🔗 社交召回：UGC 是最大钩子</h3>
+        <ul>
+          <li>好友发送「乐园地图邀请」，回流即玩不陌生</li>
+          <li>广场新皮肤 / 新联动内容刺激回归围观</li>
+          <li>UGC 地图持续更新，每次回归都有新内容可玩</li>
+          <li>赛季 / 联动节点的「版本回归礼」集中触达</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot"></span>📡 触达渠道矩阵</h3>
+      <table>
+        <thead>
+          <tr><th style="width:26%">触达渠道</th><th style="width:40%">召回方式</th><th style="width:34%">适用人群</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>站内消息 / 推送</b></td><td>回归礼包提醒、新版本、联动上线推送</td><td>15-30 天中短期流失</td></tr>
+          <tr><td><b>微信 / 企微</b></td><td>老玩家社群运营、回归活动定向通知</td><td>已沉淀好友关系的中 R 以上</td></tr>
+          <tr><td><b>短信 / 邮件</b></td><td>大版本节点集中召回、大 R 专属回归礼</td><td>长期流失与大 R 玩家</td></tr>
+          <tr><td><b>社交平台</b></td><td>超话、抖音、B站联动内容种草回流</td><td>全量，以内容情绪拉动</td></tr>
+        </tbody>
+      </table>
+      <div class="insight">💡 运营洞察：召回分层是核心——<b>短流失靠推送，中流失靠社群，长流失靠大礼包 + 大事件</b>。对高价值玩家，人工回访的挽回率远高于任何自动化触达。</div>
+    </div>
+  </section>
+
+  <!-- ============ 03 留存策略分析 ============ -->
+  <section id="retain">
+    <div class="sec-head">
+      <div class="sec-no">03</div>
+      <div>
+        <h2>留存策略分析</h2>
+        <div class="en">RETENTION STRATEGY ANALYSIS</div>
+      </div>
+    </div>
+
+    <!-- UGC 引擎 -->
+    <div class="card">
+      <h3><span class="dot"></span>🌱 UGC 创作者经济：留存的第一引擎</h3>
+      <p>蛋仔派对用 UGC 构建了行业最强的<b>“内容反哺留存”飞轮</b>：官方提供创作工具与激励（1 亿元创作者激励计划），玩家自产地图每周新增达百万级，UGC 地图总量突破 <b>1 亿张</b>，创作者超 <b>2600 万</b>。</p>
+      <table style="margin-top:14px;">
+        <thead>
+          <tr><th style="width:28%">UGC 留存机制</th><th style="width:44%">运作方式</th><th style="width:28%">留存价值</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>地图海量供给</b></td><td>每周新增百万张玩家自制地图，每日推荐位严选上架</td><td>内容永不枯竭，玩家总有新玩法</td></tr>
+          <tr><td><b>创作者激励</b></td><td>1 亿元激励计划 + 创作者认证体系</td><td>创作者因收益与荣誉沉淀为超级用户</td></tr>
+          <tr><td><b>社交转发</b></td><td>好图一键分享至好友 / 广场 / 社交平台</td><td>地图成为社交传播的“内容货币”</td></tr>
+        </tbody>
+      </table>
+      <div class="insight">💡 运营洞察：UGC 的本质是<b>把“官方供内容”变成“玩家自生产内容”</b>——玩家既是消费者又是供给者，留存由被动消费变为主动创造。</div>
+    </div>
+
+    <!-- 版本节奏 -->
+    <div class="card">
+      <h3><span class="dot"></span>📅 版本更新节奏：让玩家“总有事做”</h3>
+      <div class="timeline">
+        <div class="tl-item">
+          <b>派对季（赛季制）</b>
+          <p>约每季度一次大型主题季更新，新盲盒 + 新手册 + 新玩法打包上线，创造付费与活跃双高峰</p>
+        </div>
+        <div class="tl-item">
+          <b>IP 联动节点</b>
+          <p>高频跨界联动（三丽鸥、蜜雪冰城等），每一次都是一波拉新 + 回流 + 付费的集中引爆</p>
+        </div>
+        <div class="tl-item">
+          <b>UGC 主题赛</b>
+          <p>官方定期发起地图创作赛，创作者获得奖励与曝光，普通玩家获得新鲜内容</p>
+        </div>
+        <div class="tl-item">
+          <b>日常运营活动</b>
+          <p>每日任务、签到、赛季挑战，维持玩家每天上线的行为惯性</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 社交绑定 -->
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="dot"></span>👥 社交绑定：蛋搭子关系链</h3>
+        <ul>
+          <li>「蛋搭子」好友系统 + 组队玩法绑定长期关系</li>
+          <li>广场社交：展示外观、互动玩法制造日常在场感</li>
+          <li>情侣 / 亲密度系统强化情感联结</li>
+          <li>朋友还在玩 = 用户不走的强理由</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>🏆 高价值用户服务留存</h3>
+        <ul>
+          <li>专属客服 + 快速响应通道，让付费被“看见”</li>
+          <li>生日 / 周年关怀，制造被重视的情绪体验</li>
+          <li>流失风险预警：登录频率 / 付费间隔 / 社区情绪标签</li>
+          <li>大 R 共创内测，从用户变共建者</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 留存飞轮 -->
+    <div class="card" style="text-align:center;">
+      <h3 style="justify-content:center;"><span class="dot"></span>🔁 蛋仔派对留存飞轮</h3>
+      <div class="insight" style="text-align:left;">
+        <b>免费+社交</b> 聚拢规模 → <b>UGC 创作</b> 产生海量内容 → <b>地图传播</b> 拉新回流 → <b>外观付费</b> 沉淀价值 → <b>社交关系</b> 绑定留存 → 再回到<b>免费+社交</b>，循环放大。
+      </div>
+      <p style="margin-top:14px; font-size:14px; color:var(--ink-sub);">
+        蛋仔派对留存的核心不是某一次活动，而是这套 <b style="color:var(--yellow-deep);">「内容 × 社交 × 付费」自我强化的飞轮</b>。运营的长期课题，是让飞轮每一环都转得更快、粘得更紧。
+      </p>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <div class="credit">🥚 蛋仔派对 · 用户运营分析案</div>
+  <div style="margin-top:6px;">以玩家视角拆解付费 · 召回 · 留存的完整运营链路</div>
+</footer>
+
+<!-- ============ 蛋仔粒子特效 ============ -->
+<script>
+(function () {
+  var canvas = document.getElementById('particles');
+  var ctx = canvas.getContext('2d');
+  var W, H;
+  var emojis = ['🥚', '⭐', '✨', '💛', '🎀', '🍳'];
+  var parts = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  function makePart(initial) {
+    return {
+      x: Math.random() * W,
+      y: initial ? Math.random() * H : -20,
+      size: 12 + Math.random() * 16,
+      vy: 0.3 + Math.random() * 0.8,
+      sway: Math.random() * Math.PI * 2,
+      swaySpeed: 0.005 + Math.random() * 0.01,
+      opacity: 0.18 + Math.random() * 0.25,
+      emoji: emojis[Math.floor(Math.random() * emojis.length)]
+    };
+  }
+
+  for (var i = 0; i < 26; i++) parts.push(makePart(true));
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.y += p.vy;
+      p.sway += p.swaySpeed;
+      p.x += Math.sin(p.sway) * 0.5;
+      if (p.y > H + 30) {
+        parts[i] = makePart(false);
+        continue;
+      }
+      ctx.globalAlpha = p.opacity;
+      ctx.font = p.size + 'px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.emoji, p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  // 鼠标点击泡泡特效
+  document.addEventListener('click', function (e) {
+    var colors = ['#FFC93C', '#FF8C42', '#FF6B9D', '#F5A623'];
+    for (var i = 0; i < 6; i++) {
+      var b = document.createElement('div');
+      var size = 8 + Math.random() * 14;
+      var dx = (Math.random() - 0.5) * 60;
+      var dy = -30 - Math.random() * 50;
+      b.style.cssText = 'position:fixed;z-index:9999;left:' + (e.clientX - size / 2) + 'px;top:' + (e.clientY - size / 2) + 'px;' +
+        'width:' + size + 'px;height:' + size + 'px;border-radius:50%;' +
+        'background:' + colors[Math.floor(Math.random() * colors.length)] + ';pointer-events:none;' +
+        'transition:all .7s ease-out;opacity:.9;';
+      document.body.appendChild(b);
+      requestAnimationFrame(function () {
+        b.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(0.2)';
+        b.style.opacity = '0';
+      });
+      setTimeout(function () { b.remove(); }, 750);
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
